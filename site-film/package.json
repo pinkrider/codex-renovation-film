@@ -1,0 +1,1 @@
+{"name":"site-film","private":true,"version":"1.0.0","engines":{"node":">=20"},"scripts":{"build":"node scripts/build.cjs"},"dependencies":{"@napi-rs/canvas":"0.1.100"}}

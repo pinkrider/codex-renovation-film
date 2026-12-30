@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Space Study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--bg,#1d302c);color:#f6f1e6;font:16px system-ui}a,button{color:inherit;text-decoration:none;cursor:pointer}header,footer{display:flex;justify-content:space-between;align-items:center}header{position:absolute;top:5%;left:6%;width:88%;z-index:1;letter-spacing:.19em;font:600 14px Georgia}header a,button{border:1px solid #eddfbb77;border-radius:99px;padding:.8em 1.5em;font:14px system-ui;background:var(--bg)}
+main{height:520vh}article{height:100svh;position:sticky;top:0;overflow:hidden;background:radial-gradient(ellipse at 67% 42%,#ffffff14,transparent 67%)}canvas{position:absolute;right:0;top:13%;width:66%;height:74%;object-fit:contain}
+section{position:absolute;top:39%;left:6%;width:32%}small{color:var(--gold);letter-spacing:.2em}h1,h2{font:400 clamp(27px,3vw,58px)/1.45 'Noto Serif CJK TC',serif;margin:.55em 0}p{max-width:25em;line-height:1.9;color:#e0e4dc}footer{position:absolute;bottom:5%;left:6%;width:88%;font-size:13px;letter-spacing:.14em}progress{width:42%;height:4px;accent-color:var(--gold)}aside{min-height:75svh;padding:12vh 8%;background:#f4efe5;color:var(--bg)}aside p{color:inherit}aside button,aside a{background:var(--bg);color:white;padding:.9em 1.6em;border-radius:3em;display:inline-block}select,input{display:block;padding:1em;width:min(92%,360px);margin:1em 0;font-size:16px;border:1px solid #aaa;background:transparent} [hidden]{display:none!important}
+@media(max-width:760px){header{top:3%}header b{font-size:12px}canvas{width:100%;height:49%;top:11%}section{top:61%;width:87%}p{font-size:14px;margin:.5em 0}h1{font-size:clamp(22px,6.1vw,34px);margin:.34em 0}footer{bottom:4%}}@media(max-height:550px){section p{display:none}header{top:2%}footer{bottom:2%}}
+</style>
+<main><article><header><b></b><a href="#booking"></a></header><canvas width="1050" height="700" aria-label="空間模型"></canvas>
+<section><small></small><h1></h1><p></p></section><footer><span>↓ 向下探索</span><progress max="1"></progress><span id="num"></span></footer></article></main>
+<aside id="booking"><h2></h2><a hidden id="contact">前往預約 ↗</a><form><p>流程體驗，不會傳送資料或保留時段。</p><label>空間需求<select><option>新屋規劃</option><option>老屋翻新</option></select></label><button>送出示範申請</button></form><a href="#" style="margin-top:3em">↑ 回到首頁</a></aside>
+<script src="data.js"></script><script>
+const $=s=>document.querySelector(s),d=story,c=$('canvas'),ctx=c.getContext('2d')
+document.title=$('b').textContent=d.name
+document.body.style.setProperty('--bg',d.background);document.body.style.setProperty('--gold',d.accent)
+$('header a').textContent=$('h2').textContent=d.cta
+let wanted=0,raf=0,cache=new Map(),last=-1
+function frame(i){
+ if(cache.has(i))return cache.get(i)
+ let im=new Image();cache.set(i,im)
+ im.onload=()=>{if(i===wanted)draw()};im.src='frames/'+i+'.webp';return im
+}
+function draw(){
+ const im=frame(wanted);if(!im.complete||!im.naturalWidth)return
+ ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height)
+ const k=Math.min(4,Math.floor(wanted/72))
+ $('small').textContent='0'+(k+1)+'  ／  '+d.scenes[k][0];$('h1').textContent=d.scenes[k][1];$('section p').textContent=d.scenes[k][2];$('#num').textContent='0'+(k+1)+' / 05'
+ $('progress').value=wanted/359;c.setAttribute('aria-label',d.scenes[k][0])
+}
+function update(){
+ raf=0;const progress=Math.min(1,Math.max(0,scrollY/Math.max(1,$('main').offsetHeight-$('article').offsetHeight)))
+ wanted=Math.round(progress*359);if(matchMedia('(prefers-reduced-motion:reduce)').matches)wanted=Math.floor(wanted/72)*72+48
+ if(wanted===last)return;last=wanted;draw()
+ for(let i=Math.max(0,wanted-2);i<=Math.min(359,wanted+4);i++)frame(i)
+ for(const k of cache.keys())if(Math.abs(k-wanted)>8)cache.delete(k)
+}
+for(let ev of ['scroll','resize','pageshow'])addEventListener(ev,()=>{if(!raf)raf=requestAnimationFrame(update)},{passive:true});update()
+let form=$('form'),step=0
+if(d.contact){form.hidden=true;$('#contact').hidden=false;$('#contact').href=d.contact}
+form.onsubmit=e=>{e.preventDefault();step++
+ if(step===1)form.innerHTML='<label>示範時段<select required><option value="">請選擇</option><option>週二 14:00</option><option>週六 10:00</option></select></label><button>確認預約</button>'
+ else if(step===2)form.innerHTML='<p role="status">已完成預約演示，沒有建立實際預約。</p><button>重新體驗</button>'
+ else location.reload()}
+</script></html>
