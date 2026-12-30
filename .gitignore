@@ -1,0 +1,11 @@
+project/
+output/
+*.mp4
+*.m4a
+*.zip
+*.otf
+*.png
+*.webp
+*.bin
+.env*
+__pycache__/
