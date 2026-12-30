@@ -1,0 +1,5 @@
+*
+!engine/
+!engine/film.cpp
+!scripts/
+!scripts/run.py
