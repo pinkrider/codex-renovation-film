@@ -4,6 +4,14 @@
 
 本工具搭配相容的 project 資料夾，可預覽和重新製作 52 秒直式影片。個案素材、成片、音檔、標誌與字幕需另外取得。工具本身不會下載個案資料，也不需要 API 金鑰。這是固定時間軸的專案工具，不能只給一張照片就自動產生全新影片。
 
+## 範例影片
+
+[![天花骨架、拉線及封板的無聲動畫預覽](examples/renovation.gif)](examples/renovation.mp4)
+
+[下載有聲 MP4](https://raw.githubusercontent.com/pinkrider/codex-renovation-film/main/examples/renovation.mp4) · [下載工具 ZIP](https://github.com/pinkrider/codex-renovation-film/archive/refs/heads/main.zip)
+
+此段約 8 秒，節錄自 52 秒示範影片，呈現天花骨架、拉線與封板的順序。施工畫面由 AI 模擬，實際工序依現場條件調整。
+
 ## 只安裝 Codex Skill
 
 在本頁選擇 **Code → Download ZIP** 並完整解壓縮。請先安裝 Python 3.9 以上版本和 Codex。安裝工具不需要個案素材。
@@ -15,7 +23,7 @@
 也可以直接把以下文字貼給另一台電腦的 Codex。
 
 ```text
-請從目前已解壓的專案資料夾安裝 renovation-film 子目錄到個人 Codex skills 目錄，檢查 SKILL.md，執行 scripts/run.py doctor，並回報安裝路徑。保留同名舊版本，勿上傳個案資料。
+請從 https://github.com/pinkrider/codex-renovation-film 安裝 renovation-film 子目錄到個人 Codex skills 目錄，檢查 SKILL.md，執行 scripts/run.py doctor，並回報安裝路徑。保留同名舊版本，勿上傳個案資料。
 ```
 
 ## 已取得私人專案包的使用方式
