@@ -2,4 +2,4 @@
 set -eu
 cd "$(dirname "$0")/site-film"
 npm install
-node scripts/build.cjs story.json "../output-$(date +%Y%m%d-%H%M%S)"
+node scripts/from-folder.cjs "../input"

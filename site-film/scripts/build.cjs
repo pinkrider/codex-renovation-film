@@ -1,6 +1,6 @@
 const fs=require('node:fs'),path=require('node:path'),{spawn,spawnSync}=require('node:child_process'),{once}=require('node:events')
-const {createCanvas,loadImage,GlobalFonts}=require('@napi-rs/canvas'),render=require('./model.cjs')
-const base=path.resolve(__dirname,'..'),input=path.resolve(process.argv[2]||path.join(base,'story.json')),d=JSON.parse(fs.readFileSync(input,'utf8'))
+const {createCanvas,loadImage,GlobalFonts}=require('@napi-rs/canvas'),drawSpace=require('../template/orbit.js')
+const base=path.resolve(__dirname,'..'),input=path.resolve(process.argv[2]||path.join(base,'story.json')),d=JSON.parse(fs.readFileSync(process.argv[2]==='-'?0:input,'utf8'))
 const root=path.resolve(process.argv[3]||'output'),site=path.join(root,'site'),frames=path.join(site,'frames'),mp4=path.join(root,'story.mp4')
 if(fs.existsSync(root))throw Error('目錄已存在，請指定新輸出路徑')
 if(!Array.isArray(d.scenes)||d.scenes.length!==5||d.scenes.some(s=>!Array.isArray(s)||s.length!==3||s.some(x=>typeof x!=='string'||!x.trim())))throw Error('需要五組章名、標題和內文')
@@ -14,10 +14,25 @@ const font=d.font?'LocalTC':'Noto Serif CJK TC, PingFang TC, Microsoft JhengHei,
 async function build(){
  const photo=d.photo?await loadImage(asset(d.photo)):null
  if(d.audio&&!fs.existsSync(asset(d.audio)))throw Error('缺少音軌')
+ let model,render
+ if(d.plan){
+  if(!photo)throw Error('需提供完工照')
+  const {scan,obj}=require('./scan.cjs')
+  const result=await scan(asset(d.plan),photo,d.detection)
+  model=result.model
+  fs.mkdirSync(root,{recursive:true})
+  fs.writeFileSync(path.join(root,'review.png'),result.overlay)
+  fs.writeFileSync(path.join(root,'model.json'),JSON.stringify(model,null,2))
+  fs.writeFileSync(path.join(root,'model.obj'),obj(model))
+  console.log('概念模型，非實測。區域數',model.rooms.length,'牆段數',model.walls.length)
+  render=(_,width)=>{const c=createCanvas(width,width*2/3);drawSpace(c,model,current/359);return c}
+ }else render=require('./model.cjs')
+ let current=0
  fs.mkdirSync(frames,{recursive:true})
+ fs.copyFileSync(path.join(base,'template/orbit.js'),path.join(site,'orbit.js'))
  fs.copyFileSync(path.join(base,'template/index.html'),path.join(site,'index.html'))
  let {name,accent,background,cta,contact,scenes}=d
- fs.writeFileSync(path.join(site,'data.js'),'const story='+JSON.stringify({name,accent,background,cta,contact,scenes}))
+ fs.writeFileSync(path.join(site,'data.js'),'const story='+JSON.stringify({name,accent,background,cta,contact,scenes,model}))
  let movie=createCanvas(1080,1920),g=movie.getContext('2d'),count=d.seconds*24,prev=-1,img
  const args=['-hide_banner','-loglevel','error','-f','rawvideo','-pix_fmt','rgba','-s','1080x1920','-r','24','-i','pipe:0']
  if(d.audio)args.push('-i',asset(d.audio),'-map','0:v','-map','1:a:0','-af','apad','-c:a','aac','-b:a','192k')
@@ -31,7 +46,7 @@ async function build(){
  while(prev<id){
  prev++
  const k=Math.floor(prev/72),u=(prev%72)/72,p=[0,19,52,81,112,144],t=p[k]+(p[k+1]-p[k])*u
- img=render(t,1080)
+ current=prev;img=render(t,1080)
  if(photo&&k===4){
  let c=img.getContext('2d'),scale=Math.max(1080/photo.width,720/photo.height)
  c.globalAlpha=Math.min(1,u*3);c.drawImage(photo,(1080-photo.width*scale)/2,(720-photo.height*scale)/2,photo.width*scale,photo.height*scale)}

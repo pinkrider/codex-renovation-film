@@ -16,3 +16,18 @@ if(!query('form').hidden){
 const streams=JSON.parse(execFileSync('ffprobe',['-v','error','-show_streams','-of','json',path.join(root,'story.mp4')])).streams
 assert.equal(streams[0].width,1080);assert.equal(streams[0].height,1920);assert.equal(streams[0].r_frame_rate,'24/1')
 console.log('OK',streams.map(x=>[x.codec_name,x.duration,x.nb_frames]))
+if(fs.existsSync(path.join(root,'model.json'))){
+ const m=JSON.parse(fs.readFileSync(path.join(root,'model.json')))
+ assert.equal(JSON.stringify(scope.d||vm.runInNewContext('story.model',scope)),JSON.stringify(m))
+ assert(fs.statSync(path.join(root,'model.obj')).size>100)
+ assert(fs.statSync(path.join(root,'review.png')).size>100)
+ let open=false
+ query('#viewer').showModal=()=>open=true;query('#viewer').close=()=>open=false
+ const canvas=require('@napi-rs/canvas').createCanvas(480,320)
+ scope.drawSpace=(_,model,...args)=>require('../template/orbit.js')(canvas,model,...args)
+ query('#explore').onclick();assert(open)
+ let a=Buffer.from(canvas.data());query('#right').onclick();assert.notDeepEqual(a,canvas.data())
+ query('#top').onclick();query('#reset').onclick()
+ query('#close').onclick();assert(!open)
+ console.log('OK: orbit and model consistency')
+}

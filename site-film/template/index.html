@@ -4,11 +4,17 @@
 main{height:520vh}article{height:100svh;position:sticky;top:0;overflow:hidden;background:radial-gradient(ellipse at 67% 42%,#ffffff14,transparent 67%)}canvas{position:absolute;right:0;top:13%;width:66%;height:74%;object-fit:contain}
 section{position:absolute;top:39%;left:6%;width:32%}small{color:var(--gold);letter-spacing:.2em}h1,h2{font:400 clamp(27px,3vw,58px)/1.45 'Noto Serif CJK TC',serif;margin:.55em 0}p{max-width:25em;line-height:1.9;color:#e0e4dc}footer{position:absolute;bottom:5%;left:6%;width:88%;font-size:13px;letter-spacing:.14em}progress{width:42%;height:4px;accent-color:var(--gold)}aside{min-height:75svh;padding:12vh 8%;background:#f4efe5;color:var(--bg)}aside p{color:inherit}aside button,aside a{background:var(--bg);color:white;padding:.9em 1.6em;border-radius:3em;display:inline-block}select,input{display:block;padding:1em;width:min(92%,360px);margin:1em 0;font-size:16px;border:1px solid #aaa;background:transparent} [hidden]{display:none!important}
 @media(max-width:760px){header{top:3%}header b{font-size:12px}canvas{width:100%;height:49%;top:11%}section{top:61%;width:87%}p{font-size:14px;margin:.5em 0}h1{font-size:clamp(22px,6.1vw,34px);margin:.34em 0}footer{bottom:4%}}@media(max-height:550px){section p{display:none}header{top:2%}footer{bottom:2%}}
+#explore{position:absolute;top:12%;right:6%;font-size:13px;padding:.55em 1em;z-index:2}
+dialog{width:min(96vw,1100px);background:var(--bg);color:#fff;border:1px solid #ffffff33;border-radius:16px;padding:1rem}
+dialog::backdrop{background:#071310dd}dialog canvas{position:static;width:100%;height:auto;max-height:65svh;touch-action:none;cursor:grab}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}.tools button{padding:.6em .9em}dialog p{margin:.4em auto;text-align:center;font-size:13px}
 </style>
-<main><article><header><b></b><a href="#booking"></a></header><canvas width="1050" height="700" aria-label="空間模型"></canvas>
+<main><article><header><b></b><a href="#booking"></a></header><button id="explore" hidden>旋轉 3D 格局 ↗</button><canvas width="1050" height="700" aria-label="空間模型"></canvas>
 <section><small></small><h1></h1><p></p></section><footer><span>↓ 向下探索</span><progress max="1"></progress><span id="num"></span></footer></article></main>
 <aside id="booking"><h2></h2><a hidden id="contact">前往預約 ↗</a><form><p>流程體驗，不會傳送資料或保留時段。</p><label>空間需求<select><option>新屋規劃</option><option>老屋翻新</option></select></label><button>送出示範申請</button></form><a href="#" style="margin-top:3em">↑ 回到首頁</a></aside>
-<script src="data.js"></script><script>
+<dialog id="viewer"><canvas id="orbit" width="1200" height="800" aria-label="可拖曳旋轉的立體格局"></canvas><p>拖曳旋轉 · 示意模型，非實測尺寸</p>
+<div class="tools"><button id="left">向左</button><button id="right">向右</button><button id="top">俯視</button><button id="reset">重設</button><button id="close">關閉</button></div></dialog>
+<script src="orbit.js"></script><script src="data.js"></script><script>
 const $=s=>document.querySelector(s),d=story,c=$('canvas'),ctx=c.getContext('2d')
 document.title=$('b').textContent=d.name
 document.body.style.setProperty('--bg',d.background);document.body.style.setProperty('--gold',d.accent)
@@ -40,4 +46,18 @@ form.onsubmit=e=>{e.preventDefault();step++
  if(step===1)form.innerHTML='<label>示範時段<select required><option value="">請選擇</option><option>週二 14:00</option><option>週六 10:00</option></select></label><button>確認預約</button>'
  else if(step===2)form.innerHTML='<p role="status">已完成預約演示，沒有建立實際預約。</p><button>重新體驗</button>'
  else location.reload()}
+if(d.model){
+ const btn=$('#explore'),viewer=$('#viewer'),view=$('#orbit')
+ let a=.55,t=.83,drag=null
+ const paint=()=>drawSpace(view,d.model,.75,a,t)
+ btn.hidden=false;btn.onclick=()=>{viewer.showModal();paint()}
+ view.onpointerdown=e=>{drag=[e.clientX,e.clientY,a,t];view.setPointerCapture(e.pointerId)}
+ view.onpointermove=e=>{if(!drag)return;a=drag[2]+(e.clientX-drag[0])*.01;t=Math.max(.28,Math.min(Math.PI/2,drag[3]+(e.clientY-drag[1])*.008));paint()}
+ view.onlostpointercapture=view.onpointercancel=view.onpointerup=()=>{drag=null}
+ $('#left').onclick=()=>{a-=Math.PI/6;paint()}
+ $('#right').onclick=()=>{a+=Math.PI/6;paint()}
+ $('#top').onclick=()=>{a=0;t=Math.PI/2;paint()}
+ $('#reset').onclick=()=>{a=.55;t=.83;paint()}
+ $('#close').onclick=()=>viewer.close()
+}
 </script></html>

@@ -1,34 +1,28 @@
-# 一次生成互動網站與直式影片
+# Site Film 2.0｜平面圖＋完工照，一次生成網站和影片
 
-個人獨立開發的網站與短影音工具，未受任何室內設計品牌委託或贊助。
+提供兩張圖即可建立**可旋轉的 3D 概念格局、五幕捲動網站和直式 MP4**。平面圖決定牆面與空間配置。完工照提供色調、光向參考和片尾畫面。程式在本機執行，不需 API 金鑰或上傳素材。
 
-**只改一份 [story.json](site-film/story.json)，執行一次就輸出兩份作品。** 五幕互動網站與 9:16 MP4 共用模型、鏡頭、章節、配色與文案。
+![三組合成測試圖與實際模型對照](examples/layouts.jpg)
 
-![五幕示例](examples/site-film.jpg)
+上圖為三組合成圖面測試。左至右為長方形、L 形與狹長型。個人獨立開發，無室內設計品牌委託、贊助或背書。
 
-| 輸出 | 用途 |
-|---|---|
-| site/index.html 及同層資源 | 可前後捲動、支援手機與桌機排版的五幕靜態網站，附預約演示 |
-| story.mp4 | 1080 × 1920、24 fps，預設 15 秒，可指定本機混音檔 |
-
-## 快速開始
-
-[下載工具 ZIP](https://github.com/pinkrider/codex-renovation-film/archive/refs/heads/main.zip) 並完整解壓。先安裝 Node.js 20 以上、npm、FFmpeg 與繁體中文字型。隨附匿名模型和文案，不需要私人素材包。首次下載套件需要網路。
-
-- Windows 雙擊根目錄的 **build.cmd**。macOS 或 Linux 請在根目錄執行 **sh build.command**。兩者都會建立新的 output 開頭資料夾。
-- 也可以在 site-film 目錄執行 `npm install`，接著執行 `npm run build`。預設輸出在 site-film/output。再次輸出請指定新位置，詳見 [完整設定](site-film/README.md)。
-- 雙擊 site/index.html 看網站，播放 story.mp4 看影片。部署網站時把整個 site 目錄上傳。預約預設只在畫面演示，若要收單請填寫自有 HTTPS 預約頁網址。
-
-## 直接貼給另一台電腦的 Codex
+## 直接貼給 Codex
 
 ```text
-從 https://github.com/pinkrider/codex-renovation-film 安裝 site-film 子目錄為 Codex Skill，閱讀 SKILL.md。檢查 Node、FFmpeg 和繁中字型，使用內附 story.json 在新的工作資料夾一次生成五幕互動網站和直式 MP4，執行 scripts/check.cjs，告訴我兩份成品的位置。不要發布到網路。
+請從 https://github.com/pinkrider/codex-renovation-film 安裝 site-film 子目錄為個人 Codex Skill。若已有舊版，請先備份。讀取 SKILL.md，安裝相依套件並跑 npm test。用我附上的平面圖和完工照執行 auto.cjs，一次交付互動網站 ZIP、直式 MP4、OBJ 模型與牆線比對圖。請勿使用舊版固定範例或將素材公開。
 ```
 
-預設內容為固定格局的模型演示。可自行替換文案、主色、片長、完工照和影片音訊。更換照片不會自動重建另一個空間。沒有內建 GTM、資料庫或真實時段管理。
+## 不使用 Codex
 
-## 另附舊版影片工具
+1. [下載程式 ZIP](https://github.com/pinkrider/codex-renovation-film/archive/refs/heads/main.zip) 解壓。準備 Node.js 20+、npm、FFmpeg、ffprobe 及繁中字型。
+2. 將平面圖與照片分別命名為 plan 和 photo，保留各自的圖片副檔名，放進 input。
+3. Windows 雙擊 build.cmd。macOS 或 Linux 在根目錄執行 `sh build.command`。首次安裝套件需連網。
+4. 打開新產生的 output 開頭資料夾。先看 review.png 比對牆線，再開啟 site/index.html 和 story.mp4。網頁可拖曳檢視模型。預約預設為本地演示。
 
-[renovation-film](renovation-film/README.md) 用於重製既有的 52 秒影片，需另備相容專案包。根目錄 install.cmd 和 install.command 僅安裝此舊工具。要一次產出網站和影片請使用上方 **build** 指令。
+**適用範圍**　正上方、深色牆線、白底的單層水平與垂直格局。牆高與採光為推估。無法從單張照片還原精確尺寸、被遮住的家具或每個房間的實景。請先核對辨識結果，不可用於施工。
 
-[舊版施工演示片段](examples/renovation.mp4) 為 AI 模擬，與上方網站示例分開。
+[設定、完整指令及校正方式](site-film/README.md) · [測試程式](site-film/tests/verify.cjs)
+
+## 舊版相容性
+
+舊的 [52 秒影片工具](renovation-film/README.md) 及 install.cmd、install.command 僅供既有影片專案。雙圖輸出請使用上方 build 入口。[舊版施工動畫範例](examples/renovation.mp4) 是情境演示，並非雙圖辨識測試。

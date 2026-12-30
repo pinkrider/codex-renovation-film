@@ -1,1 +1,17 @@
-{"name":"site-film","private":true,"version":"1.0.0","engines":{"node":">=20"},"scripts":{"build":"node scripts/build.cjs"},"dependencies":{"@napi-rs/canvas":"0.1.100"}}
+{
+  "name": "site-film",
+  "private": true,
+  "version": "2.0.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/from-folder.cjs",
+    "auto": "node scripts/auto.cjs",
+    "demo": "node scripts/build.cjs",
+    "test": "node tests/verify.cjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.100"
+  }
+}

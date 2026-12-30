@@ -9,3 +9,11 @@ output/
 *.bin
 .env*
 __pycache__/
+
+node_modules/
+input/*
+!input/README.md
+output-*/
+*.jpg
+*.jpeg
+*.obj
